@@ -1,3 +1,5 @@
+<img src="icons/logo.png" alt="Laughing Tachyon, the extension's logo" width="160" align="right">
+
 # Tachy's X/Twitter Media Saver
 
 A Chrome extension that adds one **Save** item to the right-click menu for photos, GIFs and videos on X.
@@ -19,6 +21,8 @@ Files are named `account-postID-number`, such as `NASA-123456-1.jpg`.
 After changing or updating the files, click the reload arrow on the extension's card in `chrome://extensions`, then refresh X.
 
 ## Settings
+
+<img src="docs/popup.png" alt="The settings popup in light and dark mode" width="560">
 
 Click the toolbar icon. It changes face to match what you're pointing at, and so do the messages shown while saving.
 
