@@ -145,6 +145,9 @@
     return p ? `Save video (${p}p)` : 'Save video';
   }
 
+  // Which picture the toolbar icon should wear
+  const faceFor = (media) => media && (media.kind === 'gif' || media.kind === 'video' ? media.kind : 'photo');
+
   function setMenu(change) {
     const key = JSON.stringify(change);
     if (key === sent) return;
@@ -160,14 +163,16 @@
   // It stays available while hovering and is only hidden for a right-click on something
   // that has nothing to save. That way a very quick right-click never finds it missing.
   listen(window, 'pointerover', (e) => {
-    lastTitle = titleFor(mediaAt(e.clientX, e.clientY)) || lastTitle;
-    setMenu({ title: lastTitle, visible: true });
+    const media = mediaAt(e.clientX, e.clientY);
+    lastTitle = titleFor(media) || lastTitle;
+    setMenu({ title: lastTitle, visible: true, face: faceFor(media) });
   }, { capture: true, passive: true });
   listen(window, 'pointerdown', (e) => {
     if (e.button !== 2) return;
-    const title = titleFor(mediaAt(e.clientX, e.clientY));
+    const media = mediaAt(e.clientX, e.clientY);
+    lastTitle = titleFor(media) || lastTitle;
     sent = undefined;
-    setMenu(title ? { title, visible: true } : { title: lastTitle, visible: false });
+    setMenu({ title: lastTitle, visible: !!media, face: faceFor(media) });
   }, { capture: true, passive: true });
   listen(window, 'focus', () => { sent = undefined; });
 
@@ -197,8 +202,8 @@
       toastEl = document.createElement('div');
       toastEl.setAttribute('role', 'status');
       toastEl.style.cssText = `all:initial;position:fixed;left:50%;bottom:32px;transform:translateX(-50%);
-        z-index:2147483647;pointer-events:none;box-sizing:border-box;max-width:min(420px,80vw);padding:11px 18px;
-        border-radius:10px;background:#0b5d4a;color:#fff;box-shadow:0 6px 24px rgb(0 0 0/.35);
+        z-index:2147483647;pointer-events:none;box-sizing:border-box;max-width:min(420px,80vw);padding:12px 18px;
+        border-radius:12px;background:#2b3f8f;color:#fff;box-shadow:0 6px 24px rgb(0 0 0/.35);
         font:500 14px/1.4 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums`;
     }
     toastEl.textContent = text;

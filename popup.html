@@ -4,35 +4,71 @@
 <title>X Media Saver settings</title>
 <link rel="stylesheet" href="popup.css">
 <body>
-  <h1>X Media Saver</h1>
-  <p class="hint">Right-click a photo, GIF or video on X and choose Save.</p>
+  <header>
+    <img src="icons/48.png" width="36" height="36" alt="">
+    <div>
+      <h1>X Media Saver</h1>
+      <p>Right-click a photo, GIF or video on X.</p>
+    </div>
+  </header>
 
-  <label class="field">
-    <span>Save GIFs as</span>
-    <select id="gifFormat">
-      <option value="gif">GIF (plays anywhere)</option>
-      <option value="mp4">MP4 (smaller, sharper)</option>
-    </select>
-  </label>
+  <fieldset>
+    <legend>GIFs</legend>
+    <label><span>Save as</span>
+      <select id="gifFormat">
+        <option value="gif">GIF</option>
+        <option value="mp4">MP4</option>
+      </select>
+    </label>
+    <label class="gif-only"><span>Frame rate</span>
+      <select id="gifFps">
+        <option value="0">Same as original</option>
+        <option value="30">30 fps</option>
+        <option value="24">24 fps</option>
+        <option value="20">20 fps</option>
+        <option value="15">15 fps</option>
+        <option value="10">10 fps</option>
+      </select>
+    </label>
+    <label class="gif-only"><span>Quality</span>
+      <select id="gifQuality">
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </label>
+    <label class="gif-only"><span>Size limit</span>
+      <select id="gifLimitMb">
+        <option value="0">No limit</option>
+        <option value="20">20 MB</option>
+        <option value="15">15 MB</option>
+        <option value="10">10 MB</option>
+        <option value="5">5 MB</option>
+      </select>
+    </label>
+  </fieldset>
 
-  <label class="field">
-    <span>Video quality</span>
-    <select id="maxQuality">
-      <option value="0">Best available</option>
-      <option value="1080">Up to 1080p</option>
-      <option value="720">Up to 720p</option>
-    </select>
-  </label>
+  <fieldset>
+    <legend>Videos</legend>
+    <label><span>Quality</span>
+      <select id="maxQuality">
+        <option value="0">Best available</option>
+        <option value="1080">Up to 1080p</option>
+        <option value="720">Up to 720p</option>
+      </select>
+    </label>
+  </fieldset>
 
-  <label class="field">
-    <span>Folder inside Downloads</span>
-    <input id="folder" type="text" placeholder="None" spellcheck="false" autocomplete="off">
-  </label>
-
-  <label class="check">
-    <input id="askWhere" type="checkbox">
-    <span>Ask where to save each file</span>
-  </label>
+  <fieldset>
+    <legend>Saving</legend>
+    <label><span>Subfolder</span>
+      <input id="folder" type="text" placeholder="None (Downloads)" spellcheck="false" autocomplete="off">
+    </label>
+    <label class="check">
+      <input id="askWhere" type="checkbox">
+      <span>Ask where to save each file</span>
+    </label>
+  </fieldset>
 
   <script src="shared.js"></script>
   <script src="popup.js"></script>

@@ -91,20 +91,43 @@ function imageExt(url) {
   return ext === 'jpeg' ? 'jpg' : ext;
 }
 
-let offscreenReady;
-async function convertGif(url, tabId) {
+// The GIF converter lives in a hidden page, because background workers can't decode video.
+let converterReady;
+async function openConverter() {
   const open = await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
-  if (!open.length) {
-    offscreenReady ??= chrome.offscreen.createDocument({
-      url: 'offscreen.html',
-      reasons: ['BLOBS'],
-      justification: 'Turn the MP4 that X serves for a GIF back into a .gif file'
-    }).finally(() => { offscreenReady = null; });
-    await offscreenReady;
-  }
-  const result = await chrome.runtime.sendMessage({ type: 'convert', url, tabId });
+  if (open.length) return;
+  converterReady ??= chrome.offscreen.createDocument({
+    url: 'offscreen.html',
+    reasons: ['BLOBS'],
+    justification: 'Turn the MP4 that X serves for a GIF back into a .gif file'
+  }).finally(() => { converterReady = null; });
+  await converterReady;
+}
+
+async function convertGif(url, tabId, settings) {
+  await openConverter();
+  const result = await chrome.runtime.sendMessage({
+    type: 'convert',
+    url,
+    tabId,
+    options: {
+      fps: settings.gifFps,
+      quality: settings.gifQuality,
+      limitBytes: settings.gifLimitMb * 1e6
+    }
+  });
   if (!result?.url) throw new Error(result?.error || 'conversion failed');
-  return result.url;
+  return result;
+}
+
+// With a size limit the picture may have been changed to fit, so say what came out.
+function gifSummary(gif, limitMb) {
+  if (!limitMb) return '';
+  const mb = (gif.size / 1e6).toFixed(1);
+  const details = `${gif.width}×${gif.height}, ${gif.fps} fps`;
+  return gif.size > limitMb * 1e6
+    ? `Couldn't get this GIF under ${limitMb} MB. Saved at ${mb} MB (${details}).`
+    : `GIF saved at ${mb} MB (${details})`;
 }
 
 async function save(tab, frameId) {
@@ -127,9 +150,9 @@ async function save(tab, frameId) {
       if (media.kind === 'gif' && settings.gifFormat === 'gif') {
         toast(tab.id, 'Making GIF…', true);
         try {
-          const url = await convertGif(best.url, tab.id);
-          toast(tab.id, '');
-          return await download(tab.id, url, fileName(media, 'gif', settings), settings);
+          const gif = await convertGif(best.url, tab.id, settings);
+          toast(tab.id, gifSummary(gif, settings.gifLimitMb));
+          return await download(tab.id, gif.url, fileName(media, 'gif', settings), settings);
         } catch (error) {
           console.warn('GIF conversion failed', error);
           toast(tab.id, "Couldn't make a .gif from this one, so it was saved as MP4.");
@@ -150,15 +173,29 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === MENU && tab) save(tab, info.frameId || 0);
 });
 
-chrome.runtime.onMessage.addListener((message) => {
+chrome.runtime.onMessage.addListener((message, sender) => {
   if (message.type === 'menu') {
     chrome.contextMenus.update(MENU, { title: message.title, visible: message.visible }, () => {
       if (chrome.runtime.lastError) createMenu();
     });
+    setFace(sender.tab?.id, message.face);
+    if (message.face === 'gif') prepareForGif();
   } else if (message.type === 'progress') {
     toast(message.tabId, `Making GIF… ${message.percent}%`, true);
   }
 });
+
+// The toolbar icon changes with what the pointer is over.
+function setFace(tabId, face) {
+  if (tabId === undefined) return;
+  const name = face ? face + '-' : '';
+  chrome.action.setIcon({ tabId, path: { 16: `icons/${name}16.png`, 32: `icons/${name}32.png` } }).catch(() => {});
+}
+
+// Starting the converter while the pointer is still on the GIF saves a moment later.
+async function prepareForGif() {
+  if ((await XMS.getSettings()).gifFormat === 'gif') openConverter().catch(() => {});
+}
 
 chrome.downloads.onChanged.addListener(async (change) => {
   const state = change.state?.current;

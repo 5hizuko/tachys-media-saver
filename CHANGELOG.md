@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 (2026-12-23)
+
+- GIF frame rate setting: original, 30, 24, 20, 15 or 10 fps
+- GIF quality setting: high, medium or low
+- GIF size limit: none, 20, 15, 10 or 5 MB
+- New GIF converter that uses all CPU cores, about 3 to 4 times faster on longer clips
+- New icon, and toolbar faces for photos, GIFs and videos
+- Removed the bundled gifenc library
+
 ## 1.0.0 (2026-12-22)
 
 First version.

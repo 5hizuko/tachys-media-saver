@@ -20,7 +20,19 @@ After changing or updating the files, click the reload arrow on the extension's 
 
 ## Settings
 
-Click the toolbar icon to save GIFs as MP4, cap video quality, choose a subfolder of Downloads, or be asked where to save each time.
+Click the toolbar icon. It also changes face to match what you're pointing at.
+
+| Setting | Options |
+| --- | --- |
+| GIF: save as | GIF, or MP4 to keep X's own file |
+| GIF: frame rate | Same as original, 30, 24, 20, 15 or 10 fps. Frames are never added. |
+| GIF: quality | High, medium or low. Lower means fewer colours and smaller files. |
+| GIF: size limit | None, 20, 15, 10 or 5 MB |
+| Video quality | Best available, up to 1080p or up to 720p |
+| Subfolder | A folder inside Downloads |
+| Ask where to save | Shows Save As every time |
+
+With a size limit, a GIF that's too big has its colours simplified first, then its picture made smaller. If the frame rate is set to the original, some frames may go too. A message shows the final size.
 
 ## How it works
 
@@ -30,20 +42,19 @@ Click the toolbar icon to save GIFs as MP4, cap video quality, choose a subfolde
 | `content.js` | Finds the media under the pointer, updates the menu item, and keeps X's own right-click menu from replacing Chrome's |
 | `background.js` | Owns the menu item and does the downloads |
 | `offscreen.html`, `offscreen.js` | Hidden page that runs GIF conversions |
-| `gif.js`, `mp4.js` | Read X's MP4 clip and write a `.gif` |
+| `mp4.js` | Reads X's MP4 clip |
+| `gif.js` | Plans the conversion: timing, size limit, and sharing the work between CPU cores |
+| `gif-worker.js`, `gif-frame.js` | Turn each picture into a GIF frame |
 | `shared.js` | Settings and video quality choice |
 | `popup.*` | Settings popup |
 
 ## Limits
 
 - Live streams and their replays can't be saved.
-- Long or large GIFs can take a while to convert.
+- Long or large GIFs take a few seconds to convert.
+- The right-click menu always shows the main icon. Chrome doesn't allow one per menu item.
 - A redesign of X's site may break it.
 
 ## Privacy
 
 Nothing you view or save is sent anywhere. The extension only talks to X.
-
-## Credits
-
-GIF encoding by [gifenc](https://github.com/mattdesl/gifenc) (MIT, see `lib/gifenc-LICENSE.md`).

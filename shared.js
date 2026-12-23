@@ -4,6 +4,9 @@ globalThis.XMS = (() => {
     folder: '',          // subfolder of Downloads, blank = straight into Downloads
     askWhere: false,     // always show the Save As dialog
     gifFormat: 'gif',    // 'gif' or 'mp4'
+    gifFps: 0,           // 0 = same as the original
+    gifQuality: 'high',  // 'high', 'medium' or 'low'
+    gifLimitMb: 0,       // 0 = no limit
     maxQuality: 0        // 0 = best available, otherwise 1080 or 720
   };
 
