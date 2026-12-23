@@ -35,4 +35,5 @@ Nothing you view or save is sent anywhere. The extension only talks to X.
 - Photos, GIFs and videos belong to the people who made them. Ask before reposting.
 - Agnes Tachyon is from *Umamusume: Pretty Derby*, by Cygames. The icon art was commissioned for this extension.
 - The font is [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), used under the SIL Open Font License (see `fonts/LICENSE.txt`).
+- Version 1.0.0 made GIFs with [gifenc](https://github.com/mattdesl/gifenc) by Matt DesLauriers (MIT License). Later versions use their own converter.
 - This is a fan project, not affiliated with X or Cygames.
