@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 (2026-12-23)
+
+- Sun/moon button in the popup to switch between light and dark mode. Until you use it, the popup follows your computer.
+
 ## 1.3.1 (2026-12-23)
 
 - The repo is now called `tachys-media-saver`, and Report an issue points there
