@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>X Media Saver settings</title>
+<link rel="stylesheet" href="popup.css">
+<body>
+  <h1>X Media Saver</h1>
+  <p class="hint">Right-click a photo, GIF or video on X and choose Save.</p>
+
+  <label class="field">
+    <span>Save GIFs as</span>
+    <select id="gifFormat">
+      <option value="gif">GIF (plays anywhere)</option>
+      <option value="mp4">MP4 (smaller, sharper)</option>
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Video quality</span>
+    <select id="maxQuality">
+      <option value="0">Best available</option>
+      <option value="1080">Up to 1080p</option>
+      <option value="720">Up to 720p</option>
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Folder inside Downloads</span>
+    <input id="folder" type="text" placeholder="None" spellcheck="false" autocomplete="off">
+  </label>
+
+  <label class="check">
+    <input id="askWhere" type="checkbox">
+    <span>Ask where to save each file</span>
+  </label>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

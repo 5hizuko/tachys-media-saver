@@ -1,0 +1,180 @@
+importScripts('shared.js');
+
+const SITES = ['https://*.x.com/*', 'https://*.twitter.com/*'];
+const MENU = 'save';
+
+// ---------- setup ----------
+
+async function createMenu() {
+  await chrome.contextMenus.removeAll();
+  chrome.contextMenus.create({
+    id: MENU,
+    title: 'Save media',
+    contexts: ['page', 'link', 'image', 'video', 'selection'],
+    documentUrlPatterns: SITES
+  });
+}
+
+async function addToTab(tabId) {
+  await chrome.scripting.executeScript({ target: { tabId }, files: ['page.js'], world: 'MAIN' });
+  await chrome.scripting.executeScript({ target: { tabId }, files: ['shared.js', 'content.js'] });
+}
+
+chrome.runtime.onStartup.addListener(createMenu);
+chrome.runtime.onInstalled.addListener(async () => {
+  await createMenu();
+  // Start working in X tabs that were already open.
+  for (const tab of await chrome.tabs.query({ url: SITES })) addToTab(tab.id).catch(() => {});
+});
+
+// ---------- saving ----------
+
+const toast = (tabId, text, sticky) =>
+  chrome.tabs.sendMessage(tabId, { type: 'toast', text, sticky }, { frameId: 0 }).catch(() => {});
+
+function fileName(media, ext, settings) {
+  const parts = [media.user || 'x'];
+  if (media.kind === 'avatar') parts.push('profile');
+  else if (media.kind === 'banner') parts.push('banner');
+  else if (media.post) parts.push(media.post, media.n || 1);
+  else parts.push(Date.now());
+  const name = parts.join('-').replace(/[^\w-]/g, '_') + '.' + ext;
+  const folder = (settings.folder || '')
+    .split(/[\\/]+/)
+    .map((p) => p.replace(/[<>:"|?*\x00-\x1f]/g, '').replace(/^[.\s]+|[.\s]+$/g, ''))
+    .filter(Boolean)
+    .join('/');
+  return folder ? `${folder}/${name}` : name;
+}
+
+async function download(tabId, url, filename, settings) {
+  const options = { url, filename, conflictAction: 'uniquify' };
+  if (settings.askWhere) options.saveAs = true;
+  try {
+    const id = await chrome.downloads.download(options);
+    await chrome.storage.session.set({ ['download-' + id]: tabId });
+  } catch (error) {
+    if (!/cancel/i.test(error.message)) throw error;
+  }
+}
+
+// X often shows a WebP copy, but originals only exist as the JPG or PNG that was uploaded.
+async function originalPhoto(media) {
+  if (media.kind === 'avatar') {
+    const full = media.image.replace(/_(normal|bigger|mini|reasonably_small|x96|\d+x\d+)(?=\.\w+$|$)/, '');
+    return (await exists(full)) ? full : media.image;
+  }
+  if (media.kind === 'banner') return media.image.replace(/\/\d+x\d+$/, '') + '/1500x500';
+
+  const shown = new URL(media.image);
+  const base = shown.origin + shown.pathname.replace(/\.\w+$/, '');
+  const formats = [
+    /\.(\w+)$/.exec(media.original || '')?.[1],
+    shown.searchParams.get('format'),
+    /\.(\w+)$/.exec(shown.pathname)?.[1],
+    'jpg', 'png', 'webp'
+  ].filter(Boolean);
+  for (const size of ['orig', '4096x4096']) {
+    for (const format of new Set(formats)) {
+      const url = `${base}?format=${format}&name=${size}`;
+      if (await exists(url)) return url;
+    }
+  }
+  return media.image;
+}
+
+const exists = (url) => fetch(url, { method: 'HEAD' }).then((r) => r.ok, () => false);
+
+function imageExt(url) {
+  const u = new URL(url);
+  const ext = u.searchParams.get('format') || /\.(\w{3,4})$/.exec(u.pathname)?.[1] || 'jpg';
+  return ext === 'jpeg' ? 'jpg' : ext;
+}
+
+let offscreenReady;
+async function convertGif(url, tabId) {
+  const open = await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
+  if (!open.length) {
+    offscreenReady ??= chrome.offscreen.createDocument({
+      url: 'offscreen.html',
+      reasons: ['BLOBS'],
+      justification: 'Turn the MP4 that X serves for a GIF back into a .gif file'
+    }).finally(() => { offscreenReady = null; });
+    await offscreenReady;
+  }
+  const result = await chrome.runtime.sendMessage({ type: 'convert', url, tabId });
+  if (!result?.url) throw new Error(result?.error || 'conversion failed');
+  return result.url;
+}
+
+async function save(tab, frameId) {
+  let media;
+  try {
+    media = await chrome.tabs.sendMessage(tab.id, { type: 'target' }, { frameId });
+  } catch {
+    await addToTab(tab.id).catch(() => {});
+    return toast(tab.id, 'Refresh this page once, then try again.');
+  }
+  if (!media) return toast(tab.id, 'No photo, GIF or video there.');
+
+  const settings = await XMS.getSettings();
+  try {
+    if (media.kind === 'video' || media.kind === 'gif') {
+      const best = XMS.pickVariant(media.variants, media.kind === 'video' ? settings.maxQuality : 0);
+      if (!best) {
+        return toast(tab.id, "Couldn't find this video's file. Refresh the page and try again. Live streams can't be saved.");
+      }
+      if (media.kind === 'gif' && settings.gifFormat === 'gif') {
+        toast(tab.id, 'Making GIF…', true);
+        try {
+          const url = await convertGif(best.url, tab.id);
+          toast(tab.id, '');
+          return await download(tab.id, url, fileName(media, 'gif', settings), settings);
+        } catch (error) {
+          console.warn('GIF conversion failed', error);
+          toast(tab.id, "Couldn't make a .gif from this one, so it was saved as MP4.");
+        }
+      }
+      return await download(tab.id, best.url, fileName(media, 'mp4', settings), settings);
+    }
+    const url = await originalPhoto(media);
+    await download(tab.id, url, fileName(media, imageExt(url), settings), settings);
+  } catch (error) {
+    toast(tab.id, `Couldn't save that: ${error.message}`);
+  }
+}
+
+// ---------- events ----------
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === MENU && tab) save(tab, info.frameId || 0);
+});
+
+chrome.runtime.onMessage.addListener((message) => {
+  if (message.type === 'menu') {
+    chrome.contextMenus.update(MENU, { title: message.title, visible: message.visible }, () => {
+      if (chrome.runtime.lastError) createMenu();
+    });
+  } else if (message.type === 'progress') {
+    toast(message.tabId, `Making GIF… ${message.percent}%`, true);
+  }
+});
+
+chrome.downloads.onChanged.addListener(async (change) => {
+  const state = change.state?.current;
+  if (state !== 'complete' && state !== 'interrupted') return;
+  const key = 'download-' + change.id;
+  const tabId = (await chrome.storage.session.get(key))[key];
+  if (tabId === undefined) return;
+  await chrome.storage.session.remove(key);
+
+  const reason = change.error?.current || '';
+  if (state === 'interrupted' && !reason.startsWith('USER_')) {
+    toast(tabId, `Download failed (${reason.toLowerCase().replace(/_/g, ' ')}). Try again.`);
+  }
+  // Free the memory a finished GIF was using.
+  const [item] = await chrome.downloads.search({ id: change.id });
+  if (item?.url.startsWith('blob:')) {
+    chrome.runtime.sendMessage({ type: 'release', url: item.url }).catch(() => {});
+  }
+});
