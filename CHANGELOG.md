@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (2026-12-23)
+
+- The repo is now called `tachys-media-saver`, and Report an issue points there
+
 ## 1.3.0 (2026-12-23)
 
 - New name: Tachy's X/Twitter Media Saver
