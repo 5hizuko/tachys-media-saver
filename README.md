@@ -25,3 +25,14 @@ Click the extension's icon in the toolbar to change GIF frame rate, quality and 
 4. Refresh any X tabs that were already open.
 
 After changing or updating the files, click the reload arrow on the extension's card in `chrome://extensions`, then refresh X.
+
+## Privacy
+
+Nothing you view or save is sent anywhere. The extension only talks to X.
+
+## Copyright
+
+- Photos, GIFs and videos belong to the people who made them. Ask before reposting.
+- Agnes Tachyon is from *Umamusume: Pretty Derby*, by Cygames. The icon art was commissioned for this extension.
+- The font is [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), used under the SIL Open Font License (see `fonts/LICENSE.txt`).
+- This is a fan project, not affiliated with X or Cygames.
