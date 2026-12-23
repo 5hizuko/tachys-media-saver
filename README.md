@@ -1,4 +1,4 @@
-# X Media Saver
+# Tachy's X/Twitter Media Saver
 
 A Chrome extension that adds one **Save** item to the right-click menu for photos, GIFs and videos on X.
 
@@ -20,7 +20,7 @@ After changing or updating the files, click the reload arrow on the extension's 
 
 ## Settings
 
-Click the toolbar icon. It also changes face to match what you're pointing at.
+Click the toolbar icon. It changes face to match what you're pointing at, and so do the messages shown while saving.
 
 | Setting | Options |
 | --- | --- |
@@ -31,6 +31,8 @@ Click the toolbar icon. It also changes face to match what you're pointing at.
 | Video quality | Best available, up to 1080p or up to 720p |
 | Subfolder | A folder inside Downloads |
 | Ask where to save | Shows Save As every time |
+
+**Report an issue** at the bottom opens a new issue in this repo.
 
 With a size limit, a GIF that's too big has its colours simplified first, then its picture made smaller. If the frame rate is set to the original, some frames may go too. A message shows the final size.
 
@@ -60,5 +62,7 @@ With a size limit, a GIF that's too big has its colours simplified first, then i
 Nothing you view or save is sent anywhere. The extension only talks to X.
 
 ## Credits
+
+The icon art was commissioned for this extension. The character is Agnes Tachyon from *Umamusume: Pretty Derby*, by Cygames.
 
 The popup uses [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c) under the SIL Open Font License, see `fonts/LICENSE.txt`.

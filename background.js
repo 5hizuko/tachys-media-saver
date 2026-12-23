@@ -29,8 +29,9 @@ chrome.runtime.onInstalled.addListener(async () => {
 
 // ---------- saving ----------
 
-const toast = (tabId, text, sticky) =>
-  chrome.tabs.sendMessage(tabId, { type: 'toast', text, sticky }, { frameId: 0 }).catch(() => {});
+// Small message on the page. `face` picks the picture: photo, gif, video, or report for problems.
+const toast = (tabId, face, text, sticky) =>
+  chrome.tabs.sendMessage(tabId, { type: 'toast', face, text, sticky }, { frameId: 0 }).catch(() => {});
 
 function fileName(media, ext, settings) {
   const parts = [media.user || 'x'];
@@ -120,50 +121,53 @@ async function convertGif(url, tabId, settings) {
   return result;
 }
 
-// With a size limit the picture may have been changed to fit, so say what came out.
 function gifSummary(gif, limitMb) {
-  if (!limitMb) return '';
   const mb = (gif.size / 1e6).toFixed(1);
   const details = `${gif.width}×${gif.height}, ${gif.fps} fps`;
-  return gif.size > limitMb * 1e6
-    ? `Couldn't get this GIF under ${limitMb} MB. Saved at ${mb} MB (${details}).`
-    : `GIF saved at ${mb} MB (${details})`;
+  return limitMb && gif.size > limitMb * 1e6
+    ? `Couldn't get this GIF under ${limitMb} MB. It's ${mb} MB (${details}).`
+    : `GIF ready: ${mb} MB (${details})`;
 }
 
 async function save(tab, frameId) {
+  const say = (face, text, sticky) => toast(tab.id, face, text, sticky);
   let media;
   try {
     media = await chrome.tabs.sendMessage(tab.id, { type: 'target' }, { frameId });
   } catch {
     await addToTab(tab.id).catch(() => {});
-    return toast(tab.id, 'Refresh this page once, then try again.');
+    return say('report', 'Refresh this page once, then try again.');
   }
-  if (!media) return toast(tab.id, 'No photo, GIF or video there.');
+  if (!media) return say('report', 'No photo, GIF or video there.');
 
   const settings = await XMS.getSettings();
   try {
     if (media.kind === 'video' || media.kind === 'gif') {
       const best = XMS.pickVariant(media.variants, media.kind === 'video' ? settings.maxQuality : 0);
       if (!best) {
-        return toast(tab.id, "Couldn't find this video's file. Refresh the page and try again. Live streams can't be saved.");
+        return say('report', "Couldn't find this video's file. Refresh the page and try again. Live streams can't be saved.");
       }
       if (media.kind === 'gif' && settings.gifFormat === 'gif') {
-        toast(tab.id, 'Making GIF…', true);
+        say('gif', 'Making GIF…', true);
         try {
           const gif = await convertGif(best.url, tab.id, settings);
-          toast(tab.id, gifSummary(gif, settings.gifLimitMb));
+          say('gif', gifSummary(gif, settings.gifLimitMb));
           return await download(tab.id, gif.url, fileName(media, 'gif', settings), settings);
         } catch (error) {
           console.warn('GIF conversion failed', error);
-          toast(tab.id, "Couldn't make a .gif from this one, so it was saved as MP4.");
+          say('report', "Couldn't make a .gif from this one, so it was saved as MP4.");
         }
+      } else {
+        const p = XMS.height(best);
+        say(media.kind, media.kind === 'gif' ? 'Saving GIF as MP4' : p ? `Saving video (${p}p)` : 'Saving video');
       }
       return await download(tab.id, best.url, fileName(media, 'mp4', settings), settings);
     }
+    say('photo', { avatar: 'Saving profile photo', banner: 'Saving banner' }[media.kind] || 'Saving photo');
     const url = await originalPhoto(media);
     await download(tab.id, url, fileName(media, imageExt(url), settings), settings);
   } catch (error) {
-    toast(tab.id, `Couldn't save that: ${error.message}`);
+    say('report', `Couldn't save that: ${error.message}`);
   }
 }
 
@@ -181,7 +185,7 @@ chrome.runtime.onMessage.addListener((message, sender) => {
     setFace(sender.tab?.id, message.face);
     if (message.face === 'gif') prepareForGif();
   } else if (message.type === 'progress') {
-    toast(message.tabId, `Making GIF… ${message.percent}%`, true);
+    toast(message.tabId, 'gif', `Making GIF… ${message.percent}%`, true);
   }
 });
 
@@ -207,7 +211,7 @@ chrome.downloads.onChanged.addListener(async (change) => {
 
   const reason = change.error?.current || '';
   if (state === 'interrupted' && !reason.startsWith('USER_')) {
-    toast(tabId, `Download failed (${reason.toLowerCase().replace(/_/g, ' ')}). Try again.`);
+    toast(tabId, 'report', `Download failed (${reason.toLowerCase().replace(/_/g, ' ')}). Try again.`);
   }
   // Free the memory a finished GIF was using.
   const [item] = await chrome.downloads.search({ id: change.id });

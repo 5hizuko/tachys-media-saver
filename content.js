@@ -187,7 +187,7 @@
 
   const onMessage = (message, _sender, reply) => {
     if (message.type === 'target') reply(target);
-    else if (message.type === 'toast') toast(message.text, message.sticky);
+    else if (message.type === 'toast') toast(message);
   };
   chrome.runtime.onMessage.addListener(onMessage);
   stop.signal.addEventListener('abort', () => {
@@ -195,19 +195,29 @@
   });
 
   let toastEl, toastTimer;
-  function toast(text, sticky) {
+  function toast({ text, face, sticky }) {
     clearTimeout(toastTimer);
     if (!text) return toastEl?.remove();
     if (!toastEl) {
       toastEl = document.createElement('div');
       toastEl.setAttribute('role', 'status');
-      toastEl.style.cssText = `all:initial;position:fixed;left:50%;bottom:32px;transform:translateX(-50%);
-        z-index:2147483647;pointer-events:none;box-sizing:border-box;max-width:min(420px,80vw);padding:12px 18px;
-        border-radius:12px;background:#3b2023;color:#f2d5ce;box-shadow:0 6px 24px rgb(0 0 0/.35);
-        font:500 14px/1.4 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums`;
+      toastEl.style.cssText = `all:initial;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
+        z-index:2147483647;pointer-events:none;box-sizing:border-box;display:flex;align-items:center;gap:14px;
+        width:max-content;max-width:min(440px,88vw);min-height:60px;padding:10px 24px 10px 98px;
+        border:3px solid #f2d5ce;border-radius:18px;background:#3b2023;color:#f2d5ce;
+        box-shadow:0 6px 24px rgb(0 0 0/.4);font:600 15px/1.35 system-ui,"Segoe UI",sans-serif;
+        font-variant-numeric:tabular-nums`;
+      const image = document.createElement('img');
+      image.alt = '';
+      image.style.cssText = 'all:initial;position:absolute;left:10px;bottom:-3px;height:80px';
+      toastEl.append(image, document.createElement('span'));
+      toastEl.lastChild.style.cssText = 'all:unset';
     }
-    toastEl.textContent = text;
+    const picture = chrome.runtime.getURL(`icons/${face === 'report' ? 'report' : face + '-face'}.png`);
+    if (toastEl.firstChild.src !== picture) toastEl.firstChild.src = picture;
+    toastEl.style.paddingLeft = face === 'report' ? '114px' : '98px'; // that picture is wider
+    toastEl.lastChild.textContent = text;
     if (!toastEl.isConnected) document.documentElement.append(toastEl);
-    toastTimer = setTimeout(() => toastEl.remove(), sticky ? 60000 : 5000);
+    toastTimer = setTimeout(() => toastEl.remove(), sticky ? 60000 : face === 'report' ? 6000 : 3000);
   }
 })();

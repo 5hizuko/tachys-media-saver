@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 (2026-12-23)
+
+- New name: Tachy's X/Twitter Media Saver
+- New commissioned art for the logo, and a different face for photos, GIFs and videos
+- Messages on the page now show the matching face
+- Report an issue button in the popup
+
 ## 1.2.0 (2026-12-23)
 
 - Redesigned settings popup with a much bigger icon
