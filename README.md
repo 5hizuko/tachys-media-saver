@@ -58,3 +58,7 @@ With a size limit, a GIF that's too big has its colours simplified first, then i
 ## Privacy
 
 Nothing you view or save is sent anywhere. The extension only talks to X.
+
+## Credits
+
+The popup uses [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c) under the SIL Open Font License, see `fonts/LICENSE.txt`.

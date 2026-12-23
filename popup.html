@@ -5,14 +5,15 @@
 <link rel="stylesheet" href="popup.css">
 <body>
   <header>
-    <img src="icons/48.png" width="36" height="36" alt="">
+    <img src="icons/256.png" alt="">
     <div>
       <h1>X Media Saver</h1>
-      <p>Right-click a photo, GIF or video on X.</p>
+      <p>Right-click a photo, GIF or video on X to save it.</p>
     </div>
   </header>
 
-  <fieldset>
+  <form>
+  <fieldset class="gifs">
     <legend>GIFs</legend>
     <label><span>Save as</span>
       <select id="gifFormat">
@@ -48,7 +49,7 @@
     </label>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="videos">
     <legend>Videos</legend>
     <label><span>Quality</span>
       <select id="maxQuality">
@@ -59,7 +60,7 @@
     </label>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="saving">
     <legend>Saving</legend>
     <label><span>Subfolder</span>
       <input id="folder" type="text" placeholder="None (Downloads)" spellcheck="false" autocomplete="off">
@@ -69,6 +70,7 @@
       <span>Ask where to save each file</span>
     </label>
   </fieldset>
+  </form>
 
   <script src="shared.js"></script>
   <script src="popup.js"></script>

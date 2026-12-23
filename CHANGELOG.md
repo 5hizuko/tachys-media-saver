@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+- Redesigned settings popup with a much bigger icon
+- New colours, with separate light and dark palettes that follow your system
+- Rounded font, included with the extension
+
 ## 1.1.0 (2026-12-23)
 
 - GIF frame rate setting: original, 30, 24, 20, 15 or 10 fps

@@ -203,7 +203,7 @@
       toastEl.setAttribute('role', 'status');
       toastEl.style.cssText = `all:initial;position:fixed;left:50%;bottom:32px;transform:translateX(-50%);
         z-index:2147483647;pointer-events:none;box-sizing:border-box;max-width:min(420px,80vw);padding:12px 18px;
-        border-radius:12px;background:#2b3f8f;color:#fff;box-shadow:0 6px 24px rgb(0 0 0/.35);
+        border-radius:12px;background:#3b2023;color:#f2d5ce;box-shadow:0 6px 24px rgb(0 0 0/.35);
         font:500 14px/1.4 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums`;
     }
     toastEl.textContent = text;

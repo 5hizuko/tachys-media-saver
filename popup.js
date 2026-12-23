@@ -21,3 +21,6 @@ for (const el of fields) {
     refresh();
   });
 }
+
+// Enter in the subfolder box shouldn't reload the popup.
+document.querySelector('form').addEventListener('submit', (event) => event.preventDefault());
