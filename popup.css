@@ -134,20 +134,19 @@ option { background: var(--field); color: var(--text); }
   border-width: 0 3px 3px 0;
   transform: rotate(45deg);
 }
-/* The sticker leans over the edge into the empty corner beside the checkbox */
 .report {
-  position: relative;
   display: flex;
   align-items: center;
-  height: 40px;
-  padding: 0 16px;
+  justify-content: space-between;
+  height: 50px;
+  padding: 0 14px 0 16px;
   border-top: 3px solid var(--outline);
   font-weight: 800;
   text-decoration: none;
 }
 .report:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.report img { position: absolute; right: 8px; bottom: 3px; width: 84px; transform-origin: 50% 100%; transition: transform .15s; }
-.report:hover img { transform: scale(1.08) rotate(-3deg); }
+.report img { height: 40px; transition: transform .15s; }
+.report:hover img { transform: rotate(-4deg); }
 .report:focus-visible { outline-offset: -4px; }
 @media (prefers-reduced-motion: reduce) { .report img { transition: none; } }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }

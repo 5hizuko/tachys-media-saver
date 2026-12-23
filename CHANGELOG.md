@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 (2026-12-23)
+
+- Smaller picture on Report an issue, so it stays inside the bar
+
 ## 1.4.0 (2026-12-23)
 
 - Sun/moon button in the popup to switch between light and dark mode. Until you use it, the popup follows your computer.
